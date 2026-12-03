@@ -1,0 +1,55 @@
+# Calculadora web con Pytest, Docker y GHCR
+
+Aplicación Flask basada en la calculadora del ejercicio de clase. Permite sumar, restar, multiplicar o dividir desde un formulario web y muestra un mensaje si los datos son inválidos o si se intenta dividir entre cero.
+
+## Ejecutar las pruebas en Windows
+
+Desde PowerShell, en la carpeta que contiene `Dockerfile`:
+
+```powershell
+py -3 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m flask --app app run
+```
+
+Abre <http://127.0.0.1:5000>. La ejecución local registrada en `evidencias/pytest.txt` pasó los 15 casos con Python 3.12. GitHub Actions ejecuta las mismas pruebas con Python 3.13.
+
+## Subir a un repositorio público
+
+Crea en GitHub un repositorio público vacío llamado `calculadora-web-ghcr`. Cambia `TU_USUARIO` por tu usuario real. Desde la carpeta descomprimida:
+
+```powershell
+git init -b main
+git add .
+git commit -m "Preparar calculadora web para GHCR"
+git remote add origin https://github.com/TU_USUARIO/calculadora-web-ghcr.git
+git push -u origin main
+```
+
+En la pestaña **Actions**, abre **Pytest y publicación en GHCR**. El flujo ejecuta Pytest, construye la imagen y comprueba que el contenedor responde por HTTP. Si esos pasos pasan en `main`, publica la imagen con las etiquetas `latest` y `sha-<commit>`. El flujo usa el `GITHUB_TOKEN` que GitHub Actions genera automáticamente.
+
+## Hacer público el paquete y verificar la descarga
+
+1. Abre **Packages** en tu perfil de GitHub y selecciona `calculadora-web-ghcr`.
+2. Entra en **Package settings → Change visibility → Public** y confirma el cambio.
+3. En PowerShell, con Docker Desktop iniciado, usa el nombre de tu cuenta en minúsculas y un directorio temporal de configuración para probar la descarga sin credenciales:
+
+```powershell
+$imagen = "ghcr.io/tu_usuario/calculadora-web-ghcr:latest"
+$configPrueba = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $configPrueba | Out-Null
+docker --config $configPrueba pull $imagen
+docker run --rm -p 8000:8000 $imagen
+```
+
+Abre <http://localhost:8000> y prueba una operación.
+
+## Evidencias para entregar
+
+- Enlace del repositorio público. Sustituye `TU_USUARIO` en `https://github.com/TU_USUARIO/calculadora-web-ghcr`.
+- Enlace del paquete público. Copia la URL desde la página del paquete en **Packages**.
+- Capturas reales de Pytest con **15 passed**, la ejecución exitosa de **Actions**, el paquete marcado **Public** y la salida de `docker pull`.
+- La carpeta `evidencias` contiene la salida de Pytest obtenida localmente. Las evidencias de GitHub y de la descarga se obtienen tras publicar desde tu cuenta.
+
+[Documentación de visibilidad de paquetes de GitHub](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)

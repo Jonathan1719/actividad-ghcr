@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora web</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 1rem; background: #f0f4fa; color: #173153; font: 1rem system-ui, sans-serif; }
+    main { width: min(100%, 28rem); padding: 2rem; border-radius: 1rem; background: white; box-shadow: 0 12px 38px #18335318; }
+    h1 { margin: 0 0 1.5rem; font-size: 1.8rem; }
+    form { display: grid; gap: .7rem; }
+    input, select, button { font: inherit; padding: .65rem; border-radius: .4rem; border: 1px solid #7b8da5; }
+    button { background: #124b98; color: white; cursor: pointer; margin-top: .5rem; }
+    .error { color: #a02727; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Calculadora web</h1>
+    <form method="post">
+      <label for="a">Primer número</label>
+      <input id="a" name="a" type="number" step="any" value="{{ a }}" required>
+      <label for="b">Segundo número</label>
+      <input id="b" name="b" type="number" step="any" value="{{ b }}" required>
+      <label for="operacion">Operación</label>
+      <select id="operacion" name="operacion">
+      {% for clave, (nombre, _) in operaciones.items() %}
+        <option value="{{ clave }}"{% if clave == operacion %} selected{% endif %}>{{ nombre }}</option>
+      {% endfor %}
+      </select>
+      <button type="submit">Calcular</button>
+    </form>
+    {% if resultado is not none %}<p role="status"><strong>Resultado</strong> {{ "%.15g"|format(resultado) }}</p>{% endif %}
+    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+  </main>
+</body>
+</html>
