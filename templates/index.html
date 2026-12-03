@@ -16,23 +16,93 @@
   </style>
 </head>
 <body>
-  <main>
+  <main id="calculadora"
+        data-resultado="{{ '%.15g'|format(resultado) if resultado is not none else '' }}"
+        data-error="{{ error or '' }}"
+        data-operacion="{{ operacion }}">
     <h1>Calculadora web</h1>
-    <form method="post">
+    <form id="formulario">
       <label for="a">Primer número</label>
-      <input id="a" name="a" type="number" step="any" value="{{ a }}" required>
+      <input id="a" name="a" type="number" step="any" required>
       <label for="b">Segundo número</label>
-      <input id="b" name="b" type="number" step="any" value="{{ b }}" required>
+      <input id="b" name="b" type="number" step="any" required>
       <label for="operacion">Operación</label>
       <select id="operacion" name="operacion">
-      {% for clave, (nombre, _) in operaciones.items() %}
-        <option value="{{ clave }}"{% if clave == operacion %} selected{% endif %}>{{ nombre }}</option>
-      {% endfor %}
+        <option value="sumar">Sumar</option>
+        <option value="restar">Restar</option>
+        <option value="multiplicar">Multiplicar</option>
+        <option value="dividir">Dividir</option>
       </select>
       <button type="submit">Calcular</button>
     </form>
-    {% if resultado is not none %}<p role="status"><strong>Resultado</strong> {{ "%.15g"|format(resultado) }}</p>{% endif %}
-    {% if error %}<p role="alert" class="error">{{ error }}</p>{% endif %}
+    <p id="resultado" role="status" hidden><strong>Resultado</strong> <span></span></p>
+    <p id="error" role="alert" class="error" hidden></p>
   </main>
+  <script>
+    const calculadora = document.querySelector("#calculadora");
+    const formulario = document.querySelector("#formulario");
+    const primerNumero = document.querySelector("#a");
+    const segundoNumero = document.querySelector("#b");
+    const operacion = document.querySelector("#operacion");
+    const salida = document.querySelector("#resultado");
+    const mensajeError = document.querySelector("#error");
+
+    function mostrarResultado(valor) {
+      salida.querySelector("span").textContent = String(valor);
+      salida.hidden = false;
+      mensajeError.hidden = true;
+    }
+
+    function mostrarError(mensaje) {
+      mensajeError.textContent = mensaje;
+      mensajeError.hidden = false;
+      salida.hidden = true;
+    }
+
+    const operacionInicial = calculadora.dataset.operacion;
+    if ([...operacion.options].some(opcion => opcion.value === operacionInicial)) {
+      operacion.value = operacionInicial;
+    }
+    const resultadoInicial = Number(calculadora.dataset.resultado);
+    if (calculadora.dataset.resultado && Number.isFinite(resultadoInicial)) {
+      mostrarResultado(resultadoInicial);
+    }
+    if (calculadora.dataset.error && !calculadora.dataset.error.includes("{")) {
+      mostrarError(calculadora.dataset.error);
+    }
+
+    formulario.addEventListener("submit", evento => {
+      evento.preventDefault();
+      const a = primerNumero.valueAsNumber;
+      const b = segundoNumero.valueAsNumber;
+      if (!Number.isFinite(a) || !Number.isFinite(b)) {
+        mostrarError("Ingresa dos números válidos.");
+        return;
+      }
+
+      if (operacion.value === "dividir" && b === 0) {
+        mostrarError("No se puede dividir por cero.");
+        return;
+      }
+
+      const calcular = {
+        sumar: () => a + b,
+        restar: () => a - b,
+        multiplicar: () => a * b,
+        dividir: () => a / b,
+      }[operacion.value];
+      if (!calcular) {
+        mostrarError("Selecciona una operación válida.");
+        return;
+      }
+
+      const resultado = calcular();
+      if (!Number.isFinite(resultado)) {
+        mostrarError("El resultado está fuera del rango permitido.");
+        return;
+      }
+      mostrarResultado(resultado);
+    });
+  </script>
 </body>
 </html>

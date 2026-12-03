@@ -10,8 +10,12 @@ def cliente():
 
 def test_abre_calculadora(cliente):
     respuesta = cliente.get("/")
+    contenido = respuesta.get_data(as_text=True)
     assert respuesta.status_code == 200
-    assert "Calculadora web" in respuesta.get_data(as_text=True)
+    assert "Calculadora web" in contenido
+    assert "{{" not in contenido
+    assert "{%" not in contenido
+    assert '<option value="dividir">Dividir</option>' in contenido
 
 
 @pytest.mark.parametrize(("operacion", "esperado"), [
@@ -20,7 +24,7 @@ def test_abre_calculadora(cliente):
 def test_calcula_desde_formulario(cliente, operacion, esperado):
     respuesta = cliente.post("/", data={"a": "8", "b": "2", "operacion": operacion})
     assert respuesta.status_code == 200
-    assert f"<strong>Resultado</strong> {esperado}<" in respuesta.get_data(as_text=True)
+    assert f'data-resultado="{esperado}"' in respuesta.get_data(as_text=True)
 
 
 @pytest.mark.parametrize(("a", "b", "operacion", "mensaje"), [

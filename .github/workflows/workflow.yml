@@ -43,7 +43,7 @@ jobs:
         run: |
           docker run --rm -d --name calculadora -p 127.0.0.1:8000:8000 "$IMAGE:latest"
           trap 'docker logs calculadora; docker rm -f calculadora' EXIT
-          curl --fail --retry 8 --retry-connrefused --retry-delay 1 http://127.0.0.1:8000/ | grep -F 'Calculadora web'
+          curl --fail --retry 10 --retry-all-errors --retry-connrefused --retry-delay 1 --retry-max-time 15 http://127.0.0.1:8000/ | grep -F 'Calculadora web'
       - name: Publicar en GitHub Container Registry
         env:
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
